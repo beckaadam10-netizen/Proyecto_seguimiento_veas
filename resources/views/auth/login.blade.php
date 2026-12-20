@@ -52,4 +52,19 @@
             ¿Querés consultar el estado de tu trámite sin iniciar sesión?
         </a>
     </div>
+
+    {{-- WebMCP: los agentes del navegador pueden ir a la consulta pública. Sin soporte del navegador no hace nada. --}}
+    <script>
+        if (navigator.modelContext?.registerTool) {
+            Promise.resolve().then(() => navigator.modelContext.registerTool({
+                name: 'abrir_consulta_de_tramite',
+                description: 'Abre la página pública para consultar el estado de un trámite o expediente sin iniciar sesión.',
+                inputSchema: { type: 'object', properties: {} },
+                execute: async () => {
+                    window.location.assign(@json(route('rastreo.index')));
+                    return { content: [{ type: 'text', text: 'Se abrió la consulta de trámites.' }] };
+                },
+            })).catch((error) => console.warn('No se pudo registrar WebMCP:', error));
+        }
+    </script>
 </x-guest-layout>

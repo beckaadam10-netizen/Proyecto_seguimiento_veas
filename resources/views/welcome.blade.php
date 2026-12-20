@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- Con nombre y DNI en la URL la página muestra datos del cliente: que no la indexen los buscadores. --}}
+    @if(request()->hasAny(['nombre', 'dni']))
+    <meta name="robots" content="noindex, noarchive">
+    @endif
     <title>Consultá tu trámite | Estudio Jurídico</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -68,13 +72,16 @@
             </h3>
             <p class="text-sm text-gray-500 mb-5">Ingresá tu nombre completo y tu C.I/NIT, tal como los tenemos registrados.</p>
 
-            <form method="POST" action="{{ route('rastreo.buscar') }}" class="flex flex-wrap gap-3 items-end">
+            {{-- toolname/tooldescription (WebMCP): los agentes del navegador pueden completar el formulario; el envío lo confirma la persona. --}}
+            <form method="POST" action="{{ route('rastreo.buscar') }}" class="flex flex-wrap gap-3 items-end"
+                  toolname="consultar_tramite"
+                  tooldescription="Consulta el estado de un trámite o expediente del estudio con el nombre completo y el C.I/NIT de la propia persona.">
                 @csrf
                 <div class="flex-1 min-w-56">
                     <label class="block text-xs text-gray-500 mb-1">Nombre completo</label>
                     <div class="relative">
                         <i class="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
-                        <input type="text" name="nombre" value="{{ $nombreBuscado ?? old('nombre') }}" required
+                        <input type="text" name="nombre" toolparamdescription="Nombre completo, tal como lo registró el estudio" value="{{ $nombreBuscado ?? old('nombre') }}" required
                                placeholder="Ej: Rebeca Adan"
                                class="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400">
                     </div>
@@ -83,7 +90,7 @@
                     <label class="block text-xs text-gray-500 mb-1">C.I/NIT</label>
                     <div class="relative">
                         <i class="fas fa-id-card absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
-                        <input type="text" name="dni" value="{{ $dniBuscado ?? old('dni') }}" required
+                        <input type="text" name="dni" toolparamdescription="Número de C.I. o NIT" value="{{ $dniBuscado ?? old('dni') }}" required
                                placeholder="Ej: 84303480"
                                class="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400">
                     </div>
